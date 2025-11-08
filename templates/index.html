@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>System Performance Monitor</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <script src="https://cdn.socket.io/4.5.4/socket.io.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>System Performance Monitor</h1>
+            <div class="header-info">
+                <span id="last-update">Last Update: --:--:--</span>
+                <span id="connection-status" class="status-disconnected">Disconnected</span>
+            </div>
+        </header>
+
+        <!-- System Info -->
+        <section class="system-info">
+            <div class="info-card">
+                <h3>System Uptime</h3>
+                <p id="system-uptime">--</p>
+            </div>
+            <div class="info-card">
+                <h3>Boot Time</h3>
+                <p id="boot-time">--</p>
+            </div>
+            <div class="info-card">
+                <h3>CPU Cores</h3>
+                <p id="cpu-cores">--</p>
+            </div>
+            <div class="info-card">
+                <h3>Active Processes</h3>
+                <p id="process-count">--</p>
+            </div>
+        </section>
+
+        <!-- Main Metrics -->
+        <section class="metrics-grid">
+            <!-- CPU Metrics -->
+            <div class="metric-card">
+                <h2>CPU Usage</h2>
+                <div class="metric-value">
+                    <span id="cpu-percent" class="big-number">0%</span>
+                </div>
+                <canvas id="cpu-chart"></canvas>
+                <div class="metric-details">
+                    <p>Frequency: <span id="cpu-freq">0 MHz</span></p>
+                    <p>Physical Cores: <span id="cpu-physical">0</span></p>
+                    <p>Logical Cores: <span id="cpu-logical">0</span></p>
+                </div>
+            </div>
+
+            <!-- Memory Metrics -->
+            <div class="metric-card">
+                <h2>Memory Usage</h2>
+                <div class="metric-value">
+                    <span id="memory-percent" class="big-number">0%</span>
+                </div>
+                <canvas id="memory-chart"></canvas>
+                <div class="metric-details">
+                    <p>Used: <span id="memory-used">0 GB</span></p>
+                    <p>Total: <span id="memory-total">0 GB</span></p>
+                    <p>Available: <span id="memory-available">0 GB</span></p>
+                </div>
+            </div>
+
+            <!-- Disk Metrics -->
+            <div class="metric-card">
+                <h2>Disk I/O</h2>
+                <div class="metric-stats">
+                    <div>
+                        <p class="stat-label">Read</p>
+                        <p id="disk-read" class="stat-value">0 MB</p>
+                    </div>
+                    <div>
+                        <p class="stat-label">Write</p>
+                        <p id="disk-write" class="stat-value">0 MB</p>
+                    </div>
+                </div>
+                <canvas id="disk-chart"></canvas>
+                <div id="disk-partitions" class="partition-list"></div>
+            </div>
+
+            <!-- Network Metrics -->
+            <div class="metric-card">
+                <h2>Network I/O</h2>
+                <div class="metric-stats">
+                    <div>
+                        <p class="stat-label">Sent</p>
+                        <p id="network-sent" class="stat-value">0 MB</p>
+                    </div>
+                    <div>
+                        <p class="stat-label">Received</p>
+                        <p id="network-recv" class="stat-value">0 MB</p>
+                    </div>
+                </div>
+                <canvas id="network-chart"></canvas>
+            </div>
+        </section>
+
+        <!-- Per-Core CPU Usage -->
+        <section class="full-width-card">
+            <h2>CPU Usage per Core</h2>
+            <canvas id="cpu-cores-chart"></canvas>
+        </section>
+
+        <!-- Process Lists -->
+        <section class="process-section">
+            <div class="process-card">
+                <h2>Top Processes by CPU</h2>
+                <table id="processes-cpu">
+                    <thead>
+                        <tr>
+                            <th>PID</th>
+                            <th>Name</th>
+                            <th>CPU %</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <div class="process-card">
+                <h2>Top Processes by Memory</h2>
+                <table id="processes-memory">
+                    <thead>
+                        <tr>
+                            <th>PID</th>
+                            <th>Name</th>
+                            <th>Memory %</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- Controls -->
+        <section class="controls">
+            <div class="control-group">
+                <h3>Settings</h3>
+                <label>
+                    Refresh Interval (seconds):
+                    <input type="number" id="refresh-interval" min="1" max="60" value="{{ config.refresh_interval }}">
+                </label>
+                <label>
+                    <input type="checkbox" id="enable-logging" {{ 'checked' if config.enable_logging else '' }}>
+                    Enable Logging
+                </label>
+                <button onclick="updateConfig()">Apply Settings</button>
+            </div>
+
+            <div class="control-group">
+                <h3>Export Data</h3>
+                <button onclick="exportCSV()">Export to CSV</button>
+                <button onclick="exportJSON()">Export to JSON</button>
+                <button onclick="clearLogs()" class="btn-danger">Clear Logs</button>
+            </div>
+
+            <div class="control-group">
+                <h3>Statistics</h3>
+                <button onclick="showStatistics()">View Statistics</button>
+                <div id="statistics-display"></div>
+            </div>
+        </section>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

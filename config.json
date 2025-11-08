@@ -1,0 +1,8 @@
+{
+  "refresh_interval": 2,
+  "enable_logging": true,
+  "log_file": "logs/system_metrics.log",
+  "max_log_entries": 1000,
+  "port": 5000,
+  "host": "0.0.0.0"
+}
